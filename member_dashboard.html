@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import transactions, goal_card %}
+{% block title %}My savings{% endblock %}
+{% block content %}
+<h1>Hello, {{ g.user['full_name'] }}</h1>
+<div class="grid two">
+  <section class="card feature">
+    <p class="label">Total confirmed savings</p>
+    <p class="big">{{ totals['confirmed']|ugx }}</p>
+    <p>Pending, not yet counted: {{ totals['pending']|ugx }}</p>
+    <a class="btn light" href="{{ url_for('member.contribute') }}">Make a demo contribution</a>
+  </section>
+  {{ goal_card(goal) }}
+</div>
+<section class="card">
+  <div class="row"><h2>Recent contributions</h2><a href="{{ url_for('member.history') }}">Full history</a></div>
+  {{ transactions(recent) }}
+  <p class="muted">Demo assumption: suggested saving is {{ suggested|ugx }} a month.</p>
+</section>
+{% endblock %}
