@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import transactions, goal_card %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Family overview</h1>
+<div class="grid three">
+  <section class="card feature"><p class="label">Total confirmed savings</p><p class="big">{{ total|ugx }}</p></section>
+  <section class="card"><p class="label">Active members</p><p class="big">{{ member_count }}</p>{% if inactive_count %}<p class="muted">{{ inactive_count }} inactive (savings still counted)</p>{% endif %}</section>
+  <section class="card"><p class="label">Waiting for confirmation</p><p class="big">{{ pending|length }}</p><p class="muted">{{ pending_total|ugx }} not counted yet</p></section>
+</div>
+<div class="actions">
+  <a class="btn" href="{{ url_for('admin.contribution_new') }}">Record contribution</a>
+  <a class="btn ghost" href="{{ url_for('admin.member_new') }}">Add member</a>
+  <a class="btn ghost" href="{{ url_for('admin.reports') }}">Download report</a>
+</div>
+{% if pending %}
+<section class="card">
+  <h2>Needs your decision</h2>
+  <ul class="pending-list">
+  {% for r in pending %}
+    <li>
+      <div><strong>{{ r['full_name'] }}</strong> · {{ r['amount']|ugx }}<br>
+        <span class="muted">{{ r['contribution_date']|nicedate }} · <a href="{{ url_for('member.receipt', ref=r['receipt_ref']) }}">{{ r['receipt_ref'] }}</a></span></div>
+      <form method="post" action="{{ url_for('admin.contribution_status', cid=r['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+        <button class="btn small" name="status" value="confirmed">Confirm</button>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+  <p class="muted">To reject one, open <a href="{{ url_for('admin.contributions', status='pending') }}">Contributions</a> and give a reason.</p>
+</section>
+{% endif %}
+{{ goal_card(goal) }}
+<section class="card">
+  <h2>Member balances</h2>
+  <table class="stack">
+    <thead><tr><th>Member</th><th class="num">Confirmed</th><th class="num">Pending</th><th>Account</th></tr></thead>
+    <tbody>{% for m in members %}
+      <tr><td data-label="Member">{{ m['full_name'] }}</td><td data-label="Confirmed" class="num">{{ m['confirmed']|ugx }}</td><td data-label="Pending" class="num">{{ m['pending']|ugx }}</td><td data-label="Account">{{ 'Active' if m['is_active'] else 'Inactive' }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+<section class="card"><div class="row"><h2>Recent contributions</h2><a href="{{ url_for('admin.contributions') }}">All records</a></div>{{ transactions(recent, true) }}</section>
+{% endblock %}

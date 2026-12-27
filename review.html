@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block content %}
+<h1>Check before you submit</h1>
+<section class="card narrow">
+  <p class="label">Demo contribution</p>
+  <p class="big">{{ amount|ugx }}</p>
+  {% if note %}<p>Note: {{ note }}</p>{% endif %}
+  <p class="alert warn">Simulated only. No money moves. It stays <strong>pending</strong> until an administrator confirms it.</p>
+  <form method="post" action="{{ url_for('member.confirm') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="amount" value="{{ amount }}">
+    <input type="hidden" name="note" value="{{ note }}">
+    <button class="btn wide">Submit demo contribution</button>
+  </form>
+  <form method="post" action="{{ url_for('member.contribute') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="edit" value="1">
+    <input type="hidden" name="amount" value="{{ amount }}">
+    <input type="hidden" name="note" value="{{ note }}">
+    <button class="btn ghost wide">Change amount</button>
+  </form>
+</section>
+{% endblock %}

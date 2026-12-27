@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<div class="grid two">
+  <section class="card"><h2>Member balances</h2><p>Each member's confirmed and pending totals.</p><a class="btn" href="{{ url_for('admin.report_balances') }}">Download CSV</a></section>
+  <section class="card"><h2>All contributions</h2><p>Every record with status and receipt reference.</p><a class="btn" href="{{ url_for('admin.report_contributions') }}">Download CSV</a></section>
+</div>
+<p class="muted">CSV files open in Excel or Google Sheets and are labelled as demo data.</p>
+{% endblock %}

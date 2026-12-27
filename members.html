@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="row"><h1>Members</h1><a class="btn" href="{{ url_for('admin.member_new') }}">Add member</a></div>
+<form method="get" class="card filters">
+  <div><label for="q">Name or username</label><input id="q" name="q" value="{{ query }}" maxlength="80"></div>
+  <div><label for="state">Account</label><select id="state" name="state">
+    <option value="">All</option><option value="active" {% if state=='active' %}selected{% endif %}>Active</option><option value="inactive" {% if state=='inactive' %}selected{% endif %}>Inactive</option></select></div>
+  <button class="btn">Search</button>
+</form>
+<section class="card">
+{% if members %}
+<table class="stack">
+  <thead><tr><th>Name</th><th>Username</th><th>Relationship</th><th class="num">Confirmed</th><th>Account</th><th>Actions</th></tr></thead>
+  <tbody>{% for m in members %}
+    <tr><td data-label="Name">{{ m['full_name'] }}</td><td data-label="Username">{{ m['username'] }}</td><td data-label="Relationship">{{ m['relationship'] or '—' }}</td>
+    <td data-label="Confirmed" class="num">{{ m['confirmed']|ugx }}</td><td data-label="Account">{{ 'Active' if m['is_active'] else 'Inactive' }}</td>
+    <td data-label="Actions"><span><a href="{{ url_for('admin.member_edit', user_id=m['id']) }}">Edit</a> · <a href="{{ url_for('admin.contributions', member_id=m['id']) }}">History</a></span></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% else %}<p class="muted">No members match.</p>{% endif %}
+</section>
+<section class="card"><h2>Administrators</h2><ul class="plain">{% for a in admins %}<li>{{ a['full_name'] }} ({{ a['username'] }}){% if not a['is_active'] %} · inactive{% endif %} · <a href="{{ url_for('admin.member_edit', user_id=a['id']) }}">Edit</a></li>{% endfor %}</ul></section>
+{% endblock %}

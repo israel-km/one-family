@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Contribute{% endblock %}
+{% block content %}
+<h1>Make a demo contribution</h1>
+<p class="alert warn">This is a simulation. <strong>No money will leave any account.</strong> MTN and Airtel Mobile Money are not connected.</p>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="amount">Amount (UGX)</label>
+  <input id="amount" name="amount" inputmode="numeric" value="{{ amount }}" required maxlength="20" placeholder="50000" aria-describedby="limits">
+  <p id="limits" class="muted">Demo limits: {{ minimum|ugx }} to {{ maximum|ugx }}.</p>
+  <div class="chips" hidden>
+    {% for v in [20000, 50000, 100000, 200000] %}<button type="button" class="chip" data-amount="{{ v }}">{{ '{:,}'.format(v) }}</button>{% endfor %}
+  </div>
+  <label for="note">Note (optional)</label>
+  <input id="note" name="note" value="{{ note }}" maxlength="100">
+  <button class="btn wide">Review contribution</button>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · One Family</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-strip">Demo only · Sample data · No real money moves</div>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{{ url_for('auth.index') }}">
+      <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="36" height="36"> One Family
+    </a>
+    {% if g.user %}
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn ghost small">Sign out</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if g.user and not g.user['must_change_password'] %}
+  <nav class="wrap nav" aria-label="Main">
+    {% if g.user['role'] == 'admin' %}
+      {% set links = [('admin.dashboard','Overview'),('admin.members','Members'),('admin.contributions','Contributions'),('admin.goal','Goal'),('admin.reports','Reports'),('admin.audit_log','Audit trail'),('auth.password','Password')] %}
+    {% else %}
+      {% set links = [('member.dashboard','My savings'),('member.history','History'),('member.contribute','Contribute'),('auth.password','Password')] %}
+    {% endif %}
+    {% for endpoint, label in links %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+</header>
+<main id="main" class="wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="alert {{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">
+  <p><strong>Demonstration system.</strong> All people and transactions are fictional demo data. MTN and Airtel Mobile Money are not connected: that is a possible future feature which needs the provider's approval.</p>
+</footer>
+</body>
+</html>

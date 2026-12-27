@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block content %}
+<h1>Audit trail</h1>
+<p>Latest 200 changes. The database blocks edits and deletions of these entries.</p>
+<section class="card"><table class="stack">
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td data-label="When">{{ r['at']|localtime }}</td><td data-label="Who">{{ r['actor_name'] }}</td><td data-label="Action">{{ r['action'] }}</td><td data-label="Record">{{ r['target'] }}</td><td data-label="Details">{{ r['details'] or '—' }}</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

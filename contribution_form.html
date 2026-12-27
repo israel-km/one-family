@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Record contribution{% endblock %}
+{% block content %}
+<h1>Record a contribution</h1>
+<p class="alert warn">This records demo data only. It does not collect or send money.</p>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="member_id">Member</label><select id="member_id" name="member_id" required><option value="">Choose…</option>{% for m in members %}<option value="{{ m['id'] }}" {% if form.get('member_id')==m['id']|string %}selected{% endif %}>{{ m['full_name'] }}</option>{% endfor %}</select>
+  <label for="amount">Amount (UGX)</label><input id="amount" name="amount" inputmode="numeric" value="{{ form.get('amount','') }}" required maxlength="20">
+  <label for="date">Date received</label><input id="date" name="date" type="date" value="{{ form.get('date', today) }}" max="{{ today }}" required>
+  <label for="method">How it was received</label><select id="method" name="method">{% for m in methods %}<option {% if form.get('method')==m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+  <label for="status">Status</label><select id="status" name="status"><option value="pending">Pending</option><option value="confirmed" {% if form.get('status')=='confirmed' %}selected{% endif %}>Confirmed</option></select>
+  <label for="note">Note (optional)</label><input id="note" name="note" value="{{ form.get('note','') }}" maxlength="100">
+  <button class="btn wide">Save record</button>
+</form>
+{% endblock %}

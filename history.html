@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import transactions %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>Contribution history</h1>
+<p>Confirmed total: <strong>{{ totals['confirmed']|ugx }}</strong>. All entries are demo data.</p>
+<form method="get" class="card filters">
+  <div><label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      {% for s in ['pending','confirmed','rejected','reversed'] %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+    </select></div>
+  <button class="btn">Filter</button>
+</form>
+<section class="card">{{ transactions(rows) }}</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit account' if user else 'Add member' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit account' if user else 'Add an account' }}</h1>
+<p class="alert warn">Demo system: use fictional details only.</p>
+<form method="post" class="card narrow" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ form.get('full_name','') }}" required minlength="2" maxlength="80">
+  <label for="relationship">Family relationship (optional)</label><input id="relationship" name="relationship" value="{{ form.get('relationship','') }}" maxlength="40">
+  <label for="username">Username</label><input id="username" name="username" value="{{ form.get('username','') }}" required minlength="3" maxlength="30" autocapitalize="none">
+  {% if not user %}
+    <label for="role">Role</label><select id="role" name="role"><option value="member">Family member</option><option value="admin" {% if form.get('role')=='admin' %}selected{% endif %}>Administrator</option></select>
+    <p class="muted">A role cannot be changed later.</p>
+    <label for="password">Temporary password (at least 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password">
+  {% else %}
+    <label for="is_active">Account</label><select id="is_active" name="is_active"><option value="1">Active</option><option value="0" {% if form.get('is_active') in (0,'0') %}selected{% endif %}>Inactive (cannot sign in)</option></select>
+    <label for="password">Reset password (leave blank to keep)</label><input id="password" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password">
+  {% endif %}
+  <button class="btn wide">{{ 'Save changes' if user else 'Add account' }}</button>
+  <a href="{{ url_for('admin.members') }}">Cancel</a>
+</form>
+{% endblock %}

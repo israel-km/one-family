@@ -1,0 +1,35 @@
+{% macro badge(status) -%}
+<span class="badge {{ status }}">{{ {'confirmed':'✓ Confirmed','pending':'◔ Pending','rejected':'✕ Rejected','reversed':'↺ Reversed'}[status] }}</span>
+{%- endmacro %}
+
+{% macro transactions(rows, show_member=false) %}
+{% if rows %}
+<table class="stack">
+  <thead><tr>
+    <th>Date</th>{% if show_member %}<th>Member</th>{% endif %}<th class="num">Amount</th><th>Status</th><th>Receipt (demo)</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td data-label="Date">{{ r['contribution_date']|nicedate }}</td>
+      {% if show_member %}<td data-label="Member">{{ r['full_name'] }}</td>{% endif %}
+      <td data-label="Amount" class="num">{{ r['amount']|ugx }}</td>
+      <td data-label="Status">{{ badge(r['status']) }}</td>
+      <td data-label="Receipt"><a class="ref" href="{{ url_for('member.receipt', ref=r['receipt_ref']) }}">{{ r['receipt_ref'] }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No transactions to show.</p>{% endif %}
+{% endmacro %}
+
+{% macro goal_card(goal) %}
+{% if goal %}
+<section class="card goal">
+  <h2>Family goal: {{ goal['name'] }}</h2>
+  <p><strong>{{ goal['saved']|ugx }}</strong> of {{ goal['target_amount']|ugx }} · {{ goal['percent'] }}%</p>
+  <progress max="100" value="{{ goal['percent'] }}" aria-label="Family goal progress">{{ goal['percent'] }}%</progress>
+  <p class="muted">Target date {{ goal['target_date']|nicedate }} · confirmed contributions only</p>
+</section>
+{% endif %}
+{% endmacro %}

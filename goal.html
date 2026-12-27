@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Goal{% endblock %}
+{% block content %}
+<h1>Group savings goal</h1>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Goal name</label><input id="name" name="name" value="{{ goal['name'] if goal }}" required minlength="3" maxlength="80">
+  <label for="target">Target (UGX)</label><input id="target" name="target" inputmode="numeric" value="{{ goal['target_amount'] if goal }}" required maxlength="20">
+  <label for="date">Target date</label><input id="date" name="date" type="date" value="{{ goal['target_date'] if goal }}" required>
+  <button class="btn wide">Save goal</button>
+</form>
+{% endblock %}

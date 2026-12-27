@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-grid">
+  <section class="hero">
+    <h1>Saving together,<br>for one another.</h1>
+    <p>See what you have put in, follow the family goal, and keep every contribution on record.</p>
+  </section>
+  <section class="card">
+    <h2>Sign in</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      <button class="btn wide">Sign in</button>
+    </form>
+  </section>
+  {% if demo %}
+  <section class="card demo-box">
+    <h2>Demo accounts</h2>
+    <p>Fictional people for presentations. Type one in above.</p>
+    <dl>
+      <dt>Family member</dt><dd><code>grace</code> · <code>Demo-Family-2026</code></dd>
+      <dt>Administrator</dt><dd><code>admin</code> · <code>Demo-Admin-2026</code></dd>
+    </dl>
+    <p class="muted">Other members: daniel, miriam, peter, sarah, joseph (same member password).</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

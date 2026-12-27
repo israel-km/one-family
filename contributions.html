@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Contributions{% endblock %}
+{% block content %}
+<div class="row"><h1>Contributions</h1><a class="btn" href="{{ url_for('admin.contribution_new') }}">Record contribution</a></div>
+<form method="get" class="card filters">
+  <div><label for="q">Search name, receipt or note</label><input id="q" name="q" value="{{ f['query'] }}" maxlength="80"></div>
+  <div><label for="member_id">Member</label><select id="member_id" name="member_id"><option value="">All</option>{% for m in members %}<option value="{{ m['id'] }}" {% if f['member_id']==m['id'] %}selected{% endif %}>{{ m['full_name'] }}</option>{% endfor %}</select></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for s in ['pending','confirmed','rejected','reversed'] %}<option value="{{ s }}" {% if f['status']==s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}</select></div>
+  <div><label for="start">From</label><input type="date" id="start" name="start" value="{{ f['start'] }}"></div>
+  <div><label for="end">To</label><input type="date" id="end" name="end" value="{{ f['end'] }}"></div>
+  <button class="btn">Apply</button> <a href="{{ url_for('admin.contributions') }}">Clear</a>
+</form>
+<p>Records: {{ rows|length }} · confirmed in this list: <strong>{{ confirmed_total|ugx }}</strong> ·
+  <a href="{{ url_for('admin.report_contributions', member_id=f['member_id'], status=f['status'], q=f['query'], start=f['start'], end=f['end']) }}">Download this list (CSV)</a></p>
+{% for r in rows %}
+<article class="card record">
+  <div class="row"><strong>{{ r['full_name'] }}</strong><span class="amount">{{ r['amount']|ugx }}</span></div>
+  <p class="muted">{{ r['contribution_date']|nicedate }} · {{ r['method'] }} · <a class="ref" href="{{ url_for('member.receipt', ref=r['receipt_ref']) }}">{{ r['receipt_ref'] }}</a>{% if r['note'] %} · {{ r['note'] }}{% endif %}{% if r['status_reason'] %} · Reason: {{ r['status_reason'] }}{% endif %}</p>
+  <div class="row">
+    {{ badge(r['status']) }}
+    {% if transitions[r['status']] %}
+    <details><summary>Change status</summary>
+      <form method="post" action="{{ url_for('admin.contribution_status', cid=r['id']) }}" class="filters">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <div><label for="reason{{ r['id'] }}">Reason (needed to reject or reverse)</label><input id="reason{{ r['id'] }}" name="reason" maxlength="150"></div>
+        {% for s in transitions[r['status']] %}<button class="btn small {{ 'ghost' if s != 'confirmed' }}" name="status" value="{{ s }}">{{ {'confirmed':'Confirm','rejected':'Reject','reversed':'Reverse'}[s] }}</button>{% endfor %}
+      </form>
+    </details>
+    {% endif %}
+  </div>
+</article>
+{% else %}<p class="muted">No records match.</p>
+{% endfor %}
+{% endblock %}
